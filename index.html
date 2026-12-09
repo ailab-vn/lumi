@@ -722,7 +722,7 @@
               delegate: "CPU"
             },
             runningMode: "IMAGE",
-            numPoses: 1,
+            numPoses: 2,
             minPoseDetectionConfidence: 0.5,
             minPosePresenceConfidence: 0.5,
             minTrackingConfidence: 0.5
@@ -1248,6 +1248,10 @@
           const res = await window.__detectPoseLandmarks(img);
           if (!res || !res.landmarks || res.landmarks.length === 0) {
             showScanError("AI MediaPipe 33 điểm <strong>không phát hiện thấy người trong ảnh</strong> (ví dụ tường trống, đồ vật hoặc ảnh quá tối).<br/>Vui lòng nhờ người chụp rõ toàn thân trước nền sáng gọn rồi thử lại nhé!");
+            return;
+          }
+          if (res.landmarks.length > 1) {
+            showScanError("AI phát hiện có <strong>nhiều hơn 1 người trong ảnh</strong> — ảnh đo tư thế chỉ nên có <strong>1 người đứng một mình</strong> để tránh đo nhầm người. Chị chụp lại ảnh đứng riêng trên nền trơn rồi thử lại nhé!");
             return;
           }
 
