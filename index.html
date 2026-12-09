@@ -404,7 +404,7 @@
           </div>
 
           <div class="cam-guide-banner">
-            💡 <strong>Hướng dẫn chụp chuẩn:</strong> Nút chụp sẽ mở <strong>camera sau</strong> — hãy <strong>nhờ người chụp toàn thân</strong> (hoặc từ đầu đến gối), đứng thả lỏng tự nhiên trước <strong>nền trơn sáng</strong>, mặc đồ gọn dáng.
+            💡 <strong>Hướng dẫn chụp chuẩn:</strong> Nút chụp sẽ mở <strong>camera sau</strong> — hãy <strong>nhờ người chụp toàn thân từ đầu tới cổ chân</strong>, đứng thẳng tự nhiên, buông xuôi hai tay trước <strong>nền trơn sáng</strong>, mặc đồ gọn dáng.
           </div>
 
           <div class="scan-viewport" id="scanViewport">
@@ -986,6 +986,21 @@
       const torsoLen = Math.hypot(hipMid.x - shMid.x, hipMid.y - shMid.y);
       if (torsoLen < imgH * 0.12 || hipMid.y <= shMid.y) {
         return { valid: false, reason: "Khung hình chưa thấy rõ dáng đứng thẳng từ đầu đến hông. Vui lòng nhờ người chụp đứng thẳng trên nền trơn rồi thử lại nhé!" };
+      }
+
+      // Chỉ chấm điểm khi ĐỨNG THẲNG, thấy rõ từ đầu tới cổ chân (loại ảnh ngồi, quỳ, đang tập trên thảm)
+      const leanDeg = Math.atan2(Math.abs(shMid.x - hipMid.x), hipMid.y - shMid.y) * 180 / Math.PI;
+      const kneeOk  = (knL.v >= 0.45 && knL.y > hipL.y) || (knR.v >= 0.45 && knR.y > hipR.y);
+      const ankleOk = (anL.v >= 0.45 && anL.y > knL.y) || (anR.v >= 0.45 && anR.y > knR.y);
+      const maxAnkleY = Math.max(anL.v >= 0.45 ? anL.y : 0, anR.v >= 0.45 ? anR.y : 0);
+      const minHeadY = Math.min(
+        nose.v >= 0.45 ? nose.y : imgH,
+        earL.v >= 0.45 ? earL.y : imgH,
+        earR.v >= 0.45 ? earR.y : imgH
+      );
+      const bodyH = maxAnkleY - minHeadY;
+      if (leanDeg > 20 || !kneeOk || !ankleOk || bodyH < imgH * 0.5) {
+        return { valid: false, reason: "AI chỉ đo khi chị đứng thẳng tự nhiên, thấy rõ từ đầu tới cổ chân. Chị buông xuôi hai tay, nhờ người chụp toàn thân rồi thử lại nhé!" };
       }
 
       const toDeg = rad => Math.abs((rad * 180) / Math.PI);
